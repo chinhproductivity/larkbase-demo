@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — State Machine | Mr Sam Lark Base</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --bg: #0F1117;
+            --surface: #1A1D27;
+            --surface2: #242736;
+            --border: #2E3142;
+            --primary: #3370FF;
+            --primary-light: #4B85FF;
+            --text: #E8E9ED;
+            --text2: #9BA1B0;
+            --text3: #636880;
+            --green: #34C724;
+            --green-bg: rgba(52, 199, 36, .12);
+            --yellow: #FAAD14;
+            --yellow-bg: rgba(250, 173, 20, .12);
+            --orange: #FF7D00;
+            --orange-bg: rgba(255, 125, 0, .12);
+            --red: #F54A45;
+            --red-bg: rgba(245, 74, 69, .12);
+            --blue-bg: rgba(51, 112, 255, .12);
+            --purple: #7B61FF;
+            --purple-bg: rgba(123, 97, 255, .12);
+            --cyan: #14C9C9;
+            --cyan-bg: rgba(20, 201, 201, .12);
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(0, 0, 0, .4);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            color: var(--text)
+        }
+
+        body {
+            background: var(--bg);
+            min-height: 100vh
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none
+        }
+
+        a:hover {
+            text-decoration: underline
+        }
+
+        /* NAV */
+        .topnav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px)
+        }
+
+        .topnav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .topnav .logo {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: #fff
+        }
+
+        .topnav h1 {
+            font-size: 16px;
+            font-weight: 700
+        }
+
+        .topnav .badge {
+            background: var(--purple-bg);
+            color: var(--purple);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: .5px
+        }
+
+        .back-link {
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--text2);
+            transition: .2s
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+            text-decoration: none
+        }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+            padding: 48px 32px 32px
+        }
+
+        .hero h2 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px
+        }
+
+        .hero p {
+            color: var(--text2);
+            font-size: 15px;
+            max-width: 600px;
+            margin: 0 auto
+        }
+
+        /* SM CARDS NAV */
+        .sm-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 0 32px 32px;
+            max-width: 1100px;
+            margin: 0 auto
+        }
+
+        .sm-nav-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 8px;
+            color: var(--text2);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .sm-nav-btn:hover,
+        .sm-nav-btn.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--blue-bg)
+        }
+
+        /* SM SECTION */
+        .sm-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 32px 64px
+        }
+
+        .sm-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: .3s
+        }
+
+        .sm-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(51, 112, 255, .08)
+        }
+
+        .sm-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .sm-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 13px;
+            flex-shrink: 0
+        }
+
+        .sm-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            flex: 1
+        }
+
+        .sm-header .sm-table {
+            font-size: 11px;
+            color: var(--text3);
+            background: var(--surface2);
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-weight: 500
+        }
+
+        .sm-body {
+            padding: 24px;
+            overflow-x: auto
+        }
+
+        /* STATE DIAGRAM */
+        .state-diagram {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            padding: 16px 0
+        }
+
+        .state {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 100px;
+            position: relative;
+            cursor: default;
+            transition: .3s;
+            border: 2px solid transparent
+        }
+
+        .state:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow)
+        }
+
+        .state-label {
+            font-size: 10px;
+            color: var(--text3);
+            margin-top: 2px;
+            font-weight: 400
+        }
+
+        .state-blue {
+            background: var(--blue-bg);
+            color: var(--primary-light);
+            border-color: rgba(51, 112, 255, .3)
+        }
+
+        .state-green {
+            background: var(--green-bg);
+            color: var(--green);
+            border-color: rgba(52, 199, 36, .3)
+        }
+
+        .state-yellow {
+            background: var(--yellow-bg);
+            color: var(--yellow);
+            border-color: rgba(250, 173, 20, .3)
+        }
+
+        .state-orange {
+            background: var(--orange-bg);
+            color: var(--orange);
+            border-color: rgba(255, 125, 0, .3)
+        }
+
+        .state-red {
+            background: var(--red-bg);
+            color: var(--red);
+            border-color: rgba(245, 74, 69, .3)
+        }
+
+        .state-purple {
+            background: var(--purple-bg);
+            color: var(--purple);
+            border-color: rgba(123, 97, 255, .3)
+        }
+
+        .state-cyan {
+            background: var(--cyan-bg);
+            color: var(--cyan);
+            border-color: rgba(20, 201, 201, .3)
+        }
+
+        .state-gray {
+            background: var(--surface2);
+            color: var(--text2);
+            border-color: var(--border)
+        }
+
+        .arrow {
+            color: var(--text3);
+            font-size: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            min-width: 40px
+        }
+
+        .arrow-label {
+            font-size: 9px;
+            max-width: 80px;
+            text-align: center;
+            line-height: 1.2;
+            color: var(--text3)
+        }
+
+        .arrow-down {
+            transform: rotate(90deg)
+        }
+
+        /* TRIGGER LIST */
+        .trigger-list {
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--surface2);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary)
+        }
+
+        .trigger-list h4 {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: .5px
+        }
+
+        .trigger-list li {
+            font-size: 12px;
+            color: var(--text2);
+            margin-bottom: 4px;
+            padding-left: 12px;
+            position: relative;
+            list-style: none
+        }
+
+        .trigger-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--primary)
+        }
+
+        /* EVENT TABLE */
+        .event-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px
+        }
+
+        .event-table th {
+            text-align: left;
+            padding: 10px 14px;
+            background: var(--surface2);
+            color: var(--text2);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .event-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top
+        }
+
+        .event-table tr:hover td {
+            background: rgba(51, 112, 255, .04)
+        }
+
+        .event-table .event-name {
+            font-weight: 600;
+            color: var(--primary-light);
+            white-space: nowrap
+        }
+
+        .event-table .change {
+            color: var(--text2)
+        }
+
+        .change-up {
+            color: var(--green)
+        }
+
+        .change-down {
+            color: var(--red)
+        }
+
+        /* CYCLE DIAGRAM */
+        .cycle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: var(--surface2);
+            border-radius: 10px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        .cycle-step {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center
+        }
+
+        .cycle-arrow {
+            font-size: 18px;
+            color: var(--text3)
+        }
+
+        /* FORMULA BOX */
+        .formula-box {
+            margin-top: 12px;
+            padding: 14px 18px;
+            background: rgba(123, 97, 255, .08);
+            border: 1px solid rgba(123, 97, 255, .2);
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 11px;
+            color: var(--purple);
+            line-height: 1.6;
+            white-space: pre-wrap
+        }
+
+        @media(max-width:768px) {
+            .topnav {
+                padding: 12px 16px
+            }
+
+            .hero {
+                padding: 32px 16px
+            }
+
+            .sm-container {
+                padding: 0 16px 32px
+            }
+
+            .state-diagram {
+                gap: 8px
+            }
+
+            .state {
+                min-width: 80px;
+                padding: 8px 12px;
+                font-size: 11px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="topnav">
+        <div class="topnav-left">
+            <div class="logo">SM</div>
+            <h1>State Machine — Vòng đời hệ thống</h1>
+            <span class="badge">Admin</span>
+        </div>
+        <a href="index.html" class="back-link">← Quay lại Base Demo</a>
+    </nav>
+
+    <section class="hero">
+        <h2>Sơ đồ State Machine</h2>
+        <p>Vòng đời các thành phần trong hệ thống Lark Base — Mr. Sam Quản Lý Kinh Doanh</p>
+    </section>
+
+    <div class="sm-nav" id="smNav"></div>
+    <div class="sm-container" id="smContainer"></div>
+
+    <script>
+        const SM_DATA = [
+            {
+                id: 'sm1', badge: 'SM-1', color: '#3370FF', table: 'Bảng 3.1',
+                title: 'Đơn Hàng Bán — Trạng thái đơn hàng',
+                states: [
+                    { label: 'Nháp', sub: 'Draft', cls: 'state-gray' },
+                    { arrow: 'Thêm line items (3.2)', label: '→' },
+                    { label: 'Chờ xử lý', sub: '', cls: 'state-yellow' },
+                    { arrow: 'Xác nhận giao', label: '→' },
+                    { label: 'Đang giao', sub: '', cls: 'state-blue' },
+                    { arrow: 'KH nhận hàng', label: '→' },
+                    { label: 'Hoàn thành', sub: '', cls: 'state-green' },
+                ],
+                extra: [{ label: 'Hủy', sub: 'KH hủy / hết hàng', cls: 'state-red' }, { label: 'Trả hàng', sub: 'Giao thất bại', cls: 'state-orange' }],
+                triggers: [
+                    'Nháp → Chờ xử lý: khi record 3.2 đầu tiên link vào (Rollup Tổng tiền > 0)',
+                    'Hoàn thành: Rollup trên 1.1 (Tổng phải thu) tự cập nhật',
+                    'Hủy: cần xử lý hoàn tồn kho (nếu đã trừ kho)'
+                ]
+            },
+            {
+                id: 'sm2', badge: 'SM-2', color: '#7B61FF', table: 'Bảng 3.1',
+                title: 'Thanh toán Đơn Hàng — Trạng thái công nợ',
+                states: [
+                    { label: 'Chưa thanh toán', sub: 'Đã cọc = 0', cls: 'state-red' },
+                    { arrow: 'KH cọc (Đã cọc > 0)', label: '→' },
+                    { label: 'TT một phần', sub: '0 < Đã thu < Phải thu', cls: 'state-yellow' },
+                    { arrow: 'GD NH (6.1) ≥ Phải thu', label: '→' },
+                    { label: 'Đã TT đủ', sub: 'Công nợ = 0', cls: 'state-green' },
+                ],
+                extra: [{ label: 'Hoàn tiền', sub: 'Hủy đơn', cls: 'state-orange' }],
+                triggers: [
+                    'Tổng phải thu = Rollup(3.2 Thành tiền) + VAT (Formula trên 3.1)',
+                    'Tổng đã thu = Rollup(6.1 Số tiền) qua DuplexLink (Rollup trên 3.1)',
+                    'Trạng thái TT = IF(Đã thu=0,"Chưa TT", IF(Đã thu<Phải thu,"TT 1 phần","Đã TT đủ"))'
+                ]
+            },
+            {
+                id: 'sm3', badge: 'SM-3', color: '#FF7D00', table: 'Bảng 4.1',
+                title: 'Phiếu Nhập Kho — Trạng thái nhận hàng',
+                states: [
+                    { label: 'Chờ', sub: 'Đang đợi NCC giao', cls: 'state-yellow' },
+                    { arrow: 'NCC giao hàng, kiểm đếm OK', label: '→' },
+                    { label: 'Đã nhận hàng', sub: '', cls: 'state-green' },
+                ],
+                extra: [{ label: 'Hủy', sub: 'NCC không giao / hàng lỗi', cls: 'state-red' }],
+                triggers: [
+                    'Khóa tồn kho tự sinh: "2026-3-MãSP"',
+                    '4.2 FILTER match → Nhập trong tháng tăng SL',
+                    'Rollup Tổng mua hàng trên 1.3 cập nhật',
+                    'Công nợ NCC trên 1.3 tự tăng → chờ thanh toán qua 6.2'
+                ]
+            },
+            {
+                id: 'sm4', badge: 'SM-4', color: '#14C9C9', table: 'Bảng 4.2',
+                title: 'Tồn Kho — Chu kỳ tháng',
+                cycle: [
+                    { label: 'Tạo mới\n(Đầu tháng)', cls: 'state-cyan', sub: 'Đầu kỳ = Cuối kỳ tháng trước' },
+                    { label: 'Đang hoạt động', cls: 'state-blue', sub: 'Nhập/Xuất/Mẫu/Hỏng biến động' },
+                    { label: 'Khóa sổ', cls: 'state-purple', sub: 'Cuối kỳ = final' },
+                ],
+                triggers: [
+                    'Anycross cron job ngày 1 hàng tháng',
+                    'Đọc tất cả record tháng trước → tạo batch record mới',
+                    'Copy Cuối kỳ tháng trước → Đầu kỳ tháng mới',
+                    'SP mới hoàn toàn: thêm vào 1.2 Catalog + tạo record 4.2 (Đầu kỳ = 0)'
+                ]
+            },
+            {
+                id: 'sm5', badge: 'SM-5', color: '#34C724', table: 'Bảng 4.2',
+                title: 'Tồn Kho — Mức cảnh báo',
+                states: [
+                    { label: '🟢 Đủ tồn kho', sub: '≥ 30%', cls: 'state-green' },
+                    { arrow: '< 30% Đầu kỳ', label: '→' },
+                    { label: '🔵 Lưu ý', sub: '< 30%', cls: 'state-blue' },
+                    { arrow: 'Tiếp tục xuất', label: '→' },
+                    { label: '🟡 Sắp hết', sub: '< 20%', cls: 'state-yellow' },
+                    { arrow: '', label: '→' },
+                    { label: '🟠 Cần đặt gấp', sub: '< 10%', cls: 'state-orange' },
+                    { arrow: '', label: '→' },
+                    { label: '🔴 HẾT HÀNG', sub: '= 0', cls: 'state-red' },
+                ],
+                formula: 'IF(Cuối kỳ = 0, "🔴 Hết hàng",\n  IF(Cuối kỳ < Đầu kỳ × 0.1, "🟠 Cần đặt gấp",\n    IF(Cuối kỳ < Đầu kỳ × 0.2, "🟡 Sắp hết",\n      IF(Cuối kỳ < Đầu kỳ × 0.3, "🔵 Lưu ý",\n        "🟢 Đủ tồn kho"))))',
+                triggers: ['🟠 hoặc 🔴 → Anycross gửi Lark Messenger cho Mr. Sam', 'Nhập hàng bổ sung (4.1) → phục hồi cảnh báo']
+            },
+            {
+                id: 'sm6', badge: 'SM-6', color: '#3370FF', table: 'Bảng 1.1',
+                title: 'Công nợ Khách Hàng — Tự tính từ Rollup',
+                states: [
+                    { label: 'Không nợ', sub: 'Công nợ = 0', cls: 'state-green' },
+                    { arrow: 'Tạo ĐH mới (3.1)', label: '→' },
+                    { label: 'Còn nợ', sub: 'Công nợ > 0', cls: 'state-yellow' },
+                    { arrow: 'Tổng đã thu ≥ Phải thu', label: '→' },
+                    { label: 'Không nợ', sub: 'Đã TT đủ', cls: 'state-green' },
+                ],
+                extra: [{ label: 'Nợ tích lũy', sub: 'Tạo thêm ĐH (nhiều ĐH)', cls: 'state-red' }],
+                triggers: [
+                    'Tổng dự kiến thu = Rollup SUM(3.1.Tổng phải thu) ← DuplexLink 1.1↔3.1',
+                    'Tổng đã thu = Rollup SUM(6.1.Số tiền) ← DuplexLink 1.1↔6.1',
+                    'Tổng công nợ = Tổng dự kiến thu - Tổng đã thu (Formula)'
+                ]
+            },
+            {
+                id: 'sm7', badge: 'SM-7', color: '#FF7D00', table: 'Bảng 1.3',
+                title: 'Công nợ Nhà Cung Cấp — Tự tính từ Rollup',
+                states: [
+                    { label: 'Không nợ', sub: 'Công nợ = 0', cls: 'state-green' },
+                    { arrow: 'Nhập hàng (4.1)', label: '→' },
+                    { label: 'Còn nợ NCC', sub: 'Công nợ > 0', cls: 'state-orange' },
+                    { arrow: 'Tổng đã trả ≥ Tổng mua', label: '→' },
+                    { label: 'Không nợ', sub: 'Đã trả đủ', cls: 'state-green' },
+                ],
+                triggers: [
+                    'Tổng mua hàng = Rollup SUM(4.1.Tổng tiền nhập) ← DuplexLink 1.3↔4.1',
+                    'Tổng đã trả NCC = Rollup SUM(6.2.Số tiền) ← DuplexLink 1.3↔6.2',
+                    'Công nợ NCC = Tổng mua hàng - Tổng đã trả NCC (Formula)'
+                ]
+            },
+            {
+                id: 'sm8', badge: 'SM-8', color: '#7B61FF', table: 'Bảng 1.1',
+                title: 'Phân Khúc Khách Hàng — Tự phân loại theo doanh thu',
+                states: [
+                    { label: 'Mới', sub: 'Chưa có ĐH', cls: 'state-gray' },
+                    { arrow: 'ĐH đầu tiên', label: '→' },
+                    { label: 'Lẻ', sub: '< X triệu', cls: 'state-blue' },
+                    { arrow: '> ngưỡng Sỉ', label: '→' },
+                    { label: 'Sỉ', sub: 'X–Y triệu', cls: 'state-purple' },
+                    { arrow: '> ngưỡng VIP', label: '→' },
+                    { label: 'VIP', sub: '> Y triệu', cls: 'state-red' },
+                ],
+                formula: 'IF(Tổng dự kiến thu = 0, "Mới",\n  IF(Tổng dự kiến thu < [ngưỡng Sỉ], "Lẻ",\n    IF(Tổng dự kiến thu < [ngưỡng VIP], "Sỉ", "VIP")))\n\nNgưỡng cần xác nhận: Sỉ > 50 triệu, VIP > 200 triệu',
+                triggers: []
+            },
+            {
+                id: 'sm9', badge: 'SM-9', color: '#F54A45', table: 'Toàn hệ thống',
+                title: 'Tổng quan — Luồng sự kiện xuyên suốt',
+                events: [
+                    { event: 'Tạo ĐH mới (3.1+3.2)', changes: ['3.1: Nháp → Chờ xử lý', '1.1: Tổng phải thu ↑ → Công nợ KH ↑', '4.2: Xuất bán ↑ → Cuối kỳ ↓ → Cảnh báo đổi', '1.1: Phân khúc có thể thăng hạng'] },
+                    { event: 'Nhập hàng (4.1)', changes: ['4.1: Chờ → Đã nhận hàng', '4.2: Nhập trong tháng ↑ → Cuối kỳ ↑', '1.3: Tổng mua hàng ↑ → Công nợ NCC ↑'] },
+                    { event: 'KH thanh toán (6.1)', changes: ['6.1: Record mới (link ↔ 3.1 + ↔ 1.1)', '3.1: TT Chưa TT → TT 1 phần → Đã TT đủ', '1.1: Tổng đã thu ↑ → Công nợ KH ↓'] },
+                    { event: 'Trả NCC (6.2)', changes: ['6.2: Record mới (link ↔ 1.3)', '1.3: Tổng đã trả NCC ↑ → Công nợ NCC ↓'] },
+                    { event: 'Giao hàng (3.1)', changes: ['3.1: Chờ xử lý → Đang giao → Hoàn thành'] },
+                    { event: 'Đầu tháng mới (Cron)', changes: ['4.2: Batch record mới (Đầu kỳ = Cuối kỳ tháng trước)', '4.2 tháng cũ: Khóa sổ'] },
+                    { event: 'Điều chỉnh tồn (4.2)', changes: ['4.2: Mẫu/Hỏng nhập tay → Cuối kỳ ↓ → Cảnh báo đổi'] },
+                ]
+            }
+        ];
+
+        function renderNav() {
+            const nav = document.getElementById('smNav');
+            nav.innerHTML = SM_DATA.map(s => `<button class="sm-nav-btn" data-id="${s.id}" onclick="scrollToSM('${s.id}')">${s.badge} ${s.title.split('—')[0].trim()}</button>`).join('');
+        }
+
+        function renderStates(states) {
+            return states.map(s => {
+                if (s.arrow !== undefined) return `<div class="arrow"><span>→</span><span class="arrow-label">${s.arrow}</span></div>`;
+                return `<div class="state ${s.cls}"><div>${s.label}</div>${s.sub ? `<div class="state-label">${s.sub}</div>` : ''}</div>`;
+            }).join('');
+        }
+
+        function renderCard(sm) {
+            let body = '';
+            if (sm.cycle) {
+                body += `<div class="cycle">${sm.cycle.map((c, i) => `${i > 0 ? '<span class="cycle-arrow">→</span>' : ''}
+      <div class="state ${c.cls}"><div>${c.label.replace(/\n/g, '<br>')}</div><div class="state-label">${c.sub}</div></div>`).join('')}
+      <span class="cycle-arrow">↩</span></div>`;
+            } else if (sm.states) {
+                body += `<div class="state-diagram">${renderStates(sm.states)}</div>`;
+                if (sm.extra) {
+                    body += `<div class="state-diagram" style="margin-top:8px;opacity:.8">${sm.extra.map(e => `<div class="state ${e.cls}"><div>${e.label}</div><div class="state-label">${e.sub}</div></div>`).join('<span style="color:var(--text3);margin:0 4px">|</span>')}</div>`;
+                }
+            }
+            if (sm.events) {
+                body += `<table class="event-table"><thead><tr><th>Sự kiện</th><th>State thay đổi trên các bảng</th></tr></thead><tbody>`;
+                sm.events.forEach(e => {
+                    body += `<tr><td class="event-name">${e.event}</td><td class="change">${e.changes.map(c => {
+                        const colored = c.replace(/↑/g, '<span class="change-up">↑</span>').replace(/↓/g, '<span class="change-down">↓</span>');
+                        return colored;
+                    }).join('<br>')}</td></tr>`;
+                });
+                body += `</tbody></table>`;
+            }
+            if (sm.formula) body += `<div class="formula-box">${sm.formula}</div>`;
+            if (sm.triggers && sm.triggers.length) {
+                body += `<div class="trigger-list"><h4>Trigger tự động</h4><ul>${sm.triggers.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+            }
+
+            return `<div class="sm-card" id="${sm.id}">
+    <div class="sm-header">
+      <div class="sm-badge" style="background:${sm.color}22;color:${sm.color}">${sm.badge}</div>
+      <h3>${sm.title}</h3>
+      <span class="sm-table">${sm.table}</span>
+    </div>
+    <div class="sm-body">${body}</div>
+  </div>`;
+        }
+
+        function scrollToSM(id) {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.querySelectorAll('.sm-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNav();
+            document.getElementById('smContainer').innerHTML = SM_DATA.map(renderCard).join('');
+        });
+    </script>
+</body>
+
+</html>
